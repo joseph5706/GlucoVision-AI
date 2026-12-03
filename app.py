@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -12,59 +11,65 @@ st.set_page_config(page_title="GlucoVision AI | T1D Forecasting", page_icon="�
 st.markdown("""
 <style>
 :root {
-    --gv-bg: #081321;
-    --gv-panel: #111f31;
-    --gv-panel-2: #17283d;
-    --gv-text: #edf5ff;
-    --gv-muted: #9fb2c8;
-    --gv-teal: #35d0bd;
-    --gv-blue: #58a6ff;
+  --bg: #090d18; --panel: #151b2b; --panel2: #20263a;
+  --text: #f5f6ff; --muted: #aab1c5; --cyan: #55e6d0;
+  --blue: #7797ff; --pink: #f27ac7; --purple: #9b7bff;
 }
-.stApp {
-    background:
-        radial-gradient(circle at 12% 0%, rgba(38, 116, 145, .22), transparent 30%),
-        radial-gradient(circle at 90% 8%, rgba(44, 91, 160, .20), transparent 28%),
-        var(--gv-bg);
-    color: var(--gv-text);
+html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"],
+[data-testid="stMainBlockContainer"], .stApp {
+  background: #090d18 !important; color: var(--text) !important;
 }
-[data-testid="stHeader"] { background: rgba(8, 19, 33, .85); }
+[data-testid="stAppViewContainer"] {
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(76,105,255,.22), transparent 34%),
+    radial-gradient(ellipse at 88% 12%, rgba(225,80,184,.16), transparent 30%),
+    linear-gradient(145deg,#090d18 0%,#111629 55%,#0b1422 100%) !important;
+}
+[data-testid="stHeader"] { background: rgba(9,13,24,.88) !important; }
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #102238 0%, #0b1727 100%);
-    border-right: 1px solid rgba(110, 170, 210, .18);
+  background: linear-gradient(180deg,#151b2e 0%,#101525 100%) !important;
+  border-right: 1px solid rgba(151,164,255,.18);
 }
-h1, h2, h3 { color: #f4f8ff !important; letter-spacing: -.025em; }
-p, label, [data-testid="stMarkdownContainer"] { color: #d7e4f3; }
+[data-testid="stSidebar"] * { color: #edf1ff !important; }
+h1,h2,h3,h4,p,label,span,li,
+[data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"] {
+  color: var(--text);
+}
+h1 { letter-spacing:-.04em; }
+h2,h3 { letter-spacing:-.025em; }
 [data-testid="stMetric"] {
-    background: linear-gradient(145deg, rgba(23, 40, 61, .96), rgba(14, 29, 46, .96));
-    border: 1px solid rgba(93, 171, 205, .22);
-    border-radius: 16px;
-    padding: 18px 18px 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  background: linear-gradient(145deg,rgba(37,45,72,.96),rgba(20,27,45,.98)) !important;
+  border: 1px solid rgba(139,157,255,.25) !important;
+  border-radius: 19px !important; padding: 18px 18px 15px !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.04);
+  min-height: 118px;
 }
-[data-testid="stMetricLabel"] { color: #a9bfd4 !important; }
-[data-testid="stMetricValue"] { color: #f4fbff !important; }
-[data-testid="stMetricDelta"] { color: var(--gv-teal) !important; }
-div[data-baseweb="select"] > div {
-    background: #172b42;
-    border: 1px solid rgba(91, 177, 205, .38);
-    border-radius: 10px;
-    color: #f4f8ff;
+[data-testid="stMetricLabel"] p { color:#b9c4dc !important; font-size:.9rem !important; }
+[data-testid="stMetricValue"] { color:#fff !important; }
+[data-testid="stMetricDelta"] { color:var(--cyan) !important; }
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > div,
+div[data-baseweb="textarea"] > div {
+  background:#202941 !important; color:#f5f6ff !important;
+  border:1px solid rgba(126,153,255,.34) !important; border-radius:12px !important;
 }
-div[data-baseweb="popover"] { color: #132338; }
+div[data-baseweb="select"] * { color:#f5f6ff !important; }
+[data-testid="stExpander"] {
+  background:rgba(25,33,53,.85); border:1px solid rgba(139,157,255,.2);
+  border-radius:15px;
+}
 .stButton button, .stDownloadButton button {
-    border-radius: 10px;
-    border: 1px solid rgba(53, 208, 189, .55);
-    background: linear-gradient(90deg, #147f83, #176c9d);
-    color: white;
+  background:linear-gradient(105deg,#586fe7,#9b62d8 58%,#dc69b4) !important;
+  color:white !important; border:0 !important; border-radius:12px !important;
+  font-weight:600; box-shadow:0 7px 20px rgba(108,92,220,.22);
 }
-hr { border-color: rgba(130, 170, 205, .20); }
-[data-testid="stAlert"] { border-radius: 12px; }
+hr { border-color:rgba(159,174,220,.17) !important; }
+[data-testid="stAlert"] { border-radius:14px !important; }
 [data-testid="stDataFrame"], [data-testid="stTable"] {
-    border: 1px solid rgba(93, 171, 205, .20);
-    border-radius: 12px;
-    overflow: hidden;
+  border:1px solid rgba(139,157,255,.2); border-radius:14px; overflow:hidden;
 }
-small, .stCaption { color: var(--gv-muted) !important; }
+[data-testid="stPlotlyChart"], [data-testid="stImage"] { border-radius:16px; }
+small, .stCaption, [data-testid="stCaptionContainer"] * { color:var(--muted) !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -79,7 +84,7 @@ st.info(
 
 LOW = 70.0
 HIGH = 180.0
-HORIZONS = {"30 minutes": 6, "60 minutes": 12}
+HORIZONS = {"30 minutes": 30, "60 minutes": 60}
 REQUIRED_HELP = "Upload a CSV with timestamp and glucose readings. Five-minute CGM intervals are assumed by default."
 
 def make_demo_data(n=900, seed=7):
@@ -108,6 +113,11 @@ def prepare_data(df, time_col, glucose_col, insulin_col, carbs_col, interval=5):
     out["insulin"] = pd.to_numeric(df[insulin_col], errors="coerce").fillna(0) if insulin_col else 0.0
     out["carbs"] = pd.to_numeric(df[carbs_col], errors="coerce").fillna(0) if carbs_col else 0.0
     out = out.replace([np.inf, -np.inf], np.nan).dropna(subset=["glucose"]).reset_index(drop=True)
+    if pd.api.types.is_datetime64_any_dtype(out["timestamp"]):
+        out = out.dropna(subset=["timestamp"]).sort_values("timestamp")
+        out = out.drop_duplicates(subset=["timestamp"], keep="last").reset_index(drop=True)
+    out["insulin"] = pd.to_numeric(out["insulin"], errors="coerce").fillna(0.0)
+    out["carbs"] = pd.to_numeric(out["carbs"], errors="coerce").fillna(0.0)
     return out
 
 def feature_frame(raw, interval=5):
@@ -146,26 +156,31 @@ def classify(value):
         return "Predicted high", "🟠", "Above 180 mg/dL"
     return "Within reference band", "🟢", "70–180 mg/dL"
 
-def train_for_horizon(raw, steps, interval, model_name):
+def train_for_horizon(raw, horizon_minutes, interval, model_name):
+    # Convert the requested forecast duration into rows using the selected CGM interval.
+    steps = max(1, int(round(float(horizon_minutes) / float(interval))))
     feats = feature_frame(raw, interval)
     target = raw["glucose"].shift(-steps)
-    dataset = feats.join(target.rename("target")).dropna()
+    dataset = feats.join(target.rename("target")).replace([np.inf, -np.inf], np.nan).dropna()
     if len(dataset) < 40:
-        raise ValueError("Not enough usable rows. Please upload at least 60–80 CGM readings.")
+        raise ValueError(
+            f"Only {len(dataset)} usable training rows remain for a {horizon_minutes}-minute "
+            f"forecast. Check the CSV columns and sampling interval; more CGM readings may be needed."
+        )
     X, y = dataset.drop(columns="target"), dataset["target"]
-    split = max(int(len(dataset)*0.8), 1)
-    if len(dataset)-split < 5:
-        split = len(dataset)-5
+    split = int(len(dataset) * 0.8)
+    split = min(max(split, 1), len(dataset) - 5)
     model = make_model(model_name)
     model.fit(X.iloc[:split], y.iloc[:split])
     pred_test = model.predict(X.iloc[split:])
     actual_test = y.iloc[split:]
     rmse = float(np.sqrt(mean_squared_error(actual_test, pred_test)))
     mae = float(mean_absolute_error(actual_test, pred_test))
+    # Refit on all available labelled rows, then predict from the latest complete feature row.
     model.fit(X, y)
-    latest = feats.iloc[[-1]].copy()
+    latest = feats.iloc[[-1]].replace([np.inf, -np.inf], np.nan)
     if latest.isna().any().any():
-        raise ValueError("Latest readings do not contain enough history to build forecast features.")
+        raise ValueError("The latest CGM row has incomplete forecast features. Check recent glucose readings.")
     forecast = float(model.predict(latest)[0])
     return model, forecast, rmse, mae, actual_test, pred_test, list(X.columns)
 
@@ -231,50 +246,85 @@ except Exception as e:
 if len(raw) < 80:
     st.error(f"Only {len(raw)} valid rows found. Please provide at least 80 readings for this prototype.")
     st.stop()
+if raw["glucose"].nunique() < 2:
+    st.error("The selected glucose column contains no useful variation. Please map the correct glucose column.")
+    st.stop()
+if (raw["glucose"] < 20).any() or (raw["glucose"] > 600).any():
+    st.warning("Some glucose values are outside the expected 20–600 mg/dL sanity range. Verify the CSV units and column mapping.")
 
 st.subheader("📊 Glucose overview")
 latest_glucose = float(raw["glucose"].iloc[-1])
 status, emoji, status_detail = classify(latest_glucose)
-a,b,c,d = st.columns(4)
+st.markdown("#### Explore glucose ranges")
+range_options = {
+    "All readings": (float("-inf"), float("inf")),
+    "Below 70 mg/dL": (float("-inf"), 70.0),
+    "70–99 mg/dL": (70.0, 100.0),
+    "100–139 mg/dL": (100.0, 140.0),
+    "140–180 mg/dL": (140.0, 181.0),
+    "Above 180 mg/dL": (181.0, float("inf")),
+    "Custom range": None,
+}
+range_col, metric1, metric2, metric3 = st.columns([1.35, 1, 1, 1])
+with range_col:
+    selected_range = st.selectbox("Select glucose range (mg/dL)", list(range_options), key="glucose_range_selector")
+    if selected_range == "Custom range":
+        custom_low, custom_high = st.slider(
+            "Custom glucose range",
+            min_value=40, max_value=300, value=(70, 180), step=1,
+            key="custom_glucose_range"
+        )
+        low_bound, high_bound = float(custom_low), float(custom_high)
+    else:
+        low_bound, high_bound = range_options[selected_range]
+    if np.isinf(low_bound) and np.isinf(high_bound):
+        in_range = raw["glucose"]
+    elif np.isinf(low_bound):
+        in_range = raw.loc[raw["glucose"] < high_bound, "glucose"]
+    elif np.isinf(high_bound):
+        in_range = raw.loc[raw["glucose"] >= low_bound, "glucose"]
+    else:
+        in_range = raw.loc[(raw["glucose"] >= low_bound) & (raw["glucose"] <= high_bound), "glucose"]
 
-# Choose which glucose statistic is displayed in the first overview card.
-with a:
-    glucose_view = st.selectbox(
-        "Glucose level",
-        ["Latest glucose", "Average glucose", "Minimum glucose", "Maximum glucose"],
-        key="glucose_overview_metric"
-    )
-    glucose_values = {
-        "Latest glucose": latest_glucose,
-        "Average glucose": float(raw["glucose"].mean()),
-        "Minimum glucose": float(raw["glucose"].min()),
-        "Maximum glucose": float(raw["glucose"].max()),
-    }
-    st.metric(glucose_view, f"{glucose_values[glucose_view]:.1f} mg/dL")
+range_count = int(len(in_range))
+range_percent = (range_count / len(raw) * 100) if len(raw) else 0.0
+metric1.metric("Readings in selected range", f"{range_count:,}", delta=f"{range_percent:.1f}% of data")
+metric2.metric("Current range status", status)
+metric3.metric("Mean glucose", f"{raw['glucose'].mean():.1f} mg/dL")
+st.caption(
+    f"Selected range: {selected_range} · "
+    f"Average within selection: {float(in_range.mean()):.1f} mg/dL" if range_count
+    else f"Selected range: {selected_range} · No readings found in this range."
+)
 
-b.metric("Readings loaded", f"{len(raw):,}")
-c.metric("Current range status", status)
-d.metric("Mean glucose", f"{raw['glucose'].mean():.1f} mg/dL")
-
-fig, ax = plt.subplots(figsize=(12, 3.4))
-ax.plot(raw["glucose"].tail(180).to_numpy(), linewidth=1.8, label="CGM glucose")
-ax.axhspan(LOW, HIGH, alpha=0.12, label="70–180 mg/dL reference band")
-ax.axhline(LOW, linestyle="--", linewidth=1)
-ax.axhline(HIGH, linestyle="--", linewidth=1)
-ax.set_ylabel("Glucose (mg/dL)")
-ax.set_xlabel("Recent readings")
-ax.legend(loc="upper left", ncol=2)
-ax.grid(alpha=0.2)
+fig, ax = plt.subplots(figsize=(12, 3.4), facecolor="#111827")
+ax.set_facecolor("#151d30")
+ax.plot(raw["glucose"].tail(180).to_numpy(), linewidth=2.2, color="#55e6d0", label="CGM glucose")
+ax.axhspan(LOW, HIGH, color="#8f83ff", alpha=0.13, label="70–180 mg/dL reference band")
+ax.axhline(LOW, linestyle="--", linewidth=1, color="#f27ac7")
+ax.axhline(HIGH, linestyle="--", linewidth=1, color="#f27ac7")
+ax.set_ylabel("Glucose (mg/dL)", color="#dce5ff")
+ax.set_xlabel("Recent readings", color="#dce5ff")
+ax.tick_params(colors="#c5cde2")
+for spine in ax.spines.values():
+    spine.set_color("#46516b")
+ax.legend(loc="upper left", ncol=2, facecolor="#202941", edgecolor="#46516b", labelcolor="#f5f6ff")
+ax.grid(alpha=0.16, color="#8b9ac0")
 st.pyplot(fig, use_container_width=True)
 plt.close(fig)
 
 st.subheader("🔮 Glucose forecasting")
 results = {}
+st.caption(f"Training {model_name} with {len(raw):,} cleaned readings · {interval}-minute CGM interval")
 try:
-    for label, steps in HORIZONS.items():
-        results[label] = train_for_horizon(raw, steps, interval, model_name)
+    for label, minutes in HORIZONS.items():
+        results[label] = train_for_horizon(raw, minutes, interval, model_name)
 except Exception as e:
-    st.error(f"Forecast could not be generated: {e}")
+    st.error(f"Forecast could not be generated: {type(e).__name__}: {e}")
+    st.info(
+        "Check that the selected glucose column contains numeric mg/dL values, "
+        "the timestamp column is mapped correctly, and the CGM interval matches the CSV."
+    )
     st.stop()
 
 f1, f2 = st.columns(2)
@@ -304,11 +354,15 @@ model, forecast, rmse, mae, actual, pred, features = results[selected_horizon]
 importance = safe_importance(model, features)
 if importance is not None:
     top = importance.head(10).sort_values("Importance")
-    fig2, ax2 = plt.subplots(figsize=(9, 4))
-    ax2.barh(top["Feature"], top["Importance"])
-    ax2.set_xlabel("Relative feature importance")
-    ax2.set_title("Top model features")
-    ax2.grid(axis="x", alpha=0.2)
+    fig2, ax2 = plt.subplots(figsize=(9, 4), facecolor="#111827")
+    ax2.set_facecolor("#151d30")
+    ax2.barh(top["Feature"], top["Importance"], color="#9b7bff")
+    ax2.set_xlabel("Relative feature importance", color="#dce5ff")
+    ax2.set_title("Top model features", color="#f5f6ff")
+    ax2.tick_params(colors="#c5cde2")
+    for spine in ax2.spines.values():
+        spine.set_color("#46516b")
+    ax2.grid(axis="x", alpha=0.16, color="#8b9ac0")
     st.pyplot(fig2, use_container_width=True)
     plt.close(fig2)
     st.caption("Feature importance describes model reliance; it does not prove causation. This is not SHAP.")
