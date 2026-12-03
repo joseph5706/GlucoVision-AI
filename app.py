@@ -9,6 +9,66 @@ from datetime import datetime
 
 st.set_page_config(page_title="GlucoVision AI | T1D Forecasting", page_icon="🩺", layout="wide")
 
+st.markdown("""
+<style>
+:root {
+    --gv-bg: #081321;
+    --gv-panel: #111f31;
+    --gv-panel-2: #17283d;
+    --gv-text: #edf5ff;
+    --gv-muted: #9fb2c8;
+    --gv-teal: #35d0bd;
+    --gv-blue: #58a6ff;
+}
+.stApp {
+    background:
+        radial-gradient(circle at 12% 0%, rgba(38, 116, 145, .22), transparent 30%),
+        radial-gradient(circle at 90% 8%, rgba(44, 91, 160, .20), transparent 28%),
+        var(--gv-bg);
+    color: var(--gv-text);
+}
+[data-testid="stHeader"] { background: rgba(8, 19, 33, .85); }
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #102238 0%, #0b1727 100%);
+    border-right: 1px solid rgba(110, 170, 210, .18);
+}
+h1, h2, h3 { color: #f4f8ff !important; letter-spacing: -.025em; }
+p, label, [data-testid="stMarkdownContainer"] { color: #d7e4f3; }
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, rgba(23, 40, 61, .96), rgba(14, 29, 46, .96));
+    border: 1px solid rgba(93, 171, 205, .22);
+    border-radius: 16px;
+    padding: 18px 18px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+}
+[data-testid="stMetricLabel"] { color: #a9bfd4 !important; }
+[data-testid="stMetricValue"] { color: #f4fbff !important; }
+[data-testid="stMetricDelta"] { color: var(--gv-teal) !important; }
+div[data-baseweb="select"] > div {
+    background: #172b42;
+    border: 1px solid rgba(91, 177, 205, .38);
+    border-radius: 10px;
+    color: #f4f8ff;
+}
+div[data-baseweb="popover"] { color: #132338; }
+.stButton button, .stDownloadButton button {
+    border-radius: 10px;
+    border: 1px solid rgba(53, 208, 189, .55);
+    background: linear-gradient(90deg, #147f83, #176c9d);
+    color: white;
+}
+hr { border-color: rgba(130, 170, 205, .20); }
+[data-testid="stAlert"] { border-radius: 12px; }
+[data-testid="stDataFrame"], [data-testid="stTable"] {
+    border: 1px solid rgba(93, 171, 205, .20);
+    border-radius: 12px;
+    overflow: hidden;
+}
+small, .stCaption { color: var(--gv-muted) !important; }
+</style>
+""", unsafe_allow_html=True)
+
+
 st.title("🩺 GlucoVision AI")
 st.caption("Interpretable glucose forecasting & hypo-/hyperglycemia early-warning research dashboard")
 st.info(
@@ -176,7 +236,22 @@ st.subheader("📊 Glucose overview")
 latest_glucose = float(raw["glucose"].iloc[-1])
 status, emoji, status_detail = classify(latest_glucose)
 a,b,c,d = st.columns(4)
-a.metric("Latest glucose", f"{latest_glucose:.1f} mg/dL")
+
+# Choose which glucose statistic is displayed in the first overview card.
+with a:
+    glucose_view = st.selectbox(
+        "Glucose level",
+        ["Latest glucose", "Average glucose", "Minimum glucose", "Maximum glucose"],
+        key="glucose_overview_metric"
+    )
+    glucose_values = {
+        "Latest glucose": latest_glucose,
+        "Average glucose": float(raw["glucose"].mean()),
+        "Minimum glucose": float(raw["glucose"].min()),
+        "Maximum glucose": float(raw["glucose"].max()),
+    }
+    st.metric(glucose_view, f"{glucose_values[glucose_view]:.1f} mg/dL")
+
 b.metric("Readings loaded", f"{len(raw):,}")
 c.metric("Current range status", status)
 d.metric("Mean glucose", f"{raw['glucose'].mean():.1f} mg/dL")
